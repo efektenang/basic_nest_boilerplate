@@ -1,0 +1,15 @@
+const path = require('path');
+const configs = require('dotenv').config({
+  path: `.env`,
+}).parsed;
+global.process.env = {
+  ...global.process.env,
+  ...configs,
+};
+
+module.exports = {
+  config: path.resolve('src/config', 'db-migration.js'),
+  // 'models-path': path.resolve('src/common/databases/pg', 'schema'),
+  'seeders-path': path.resolve('src/common/databases', 'seeders'),
+  'migrations-path': path.resolve('src/common/databases', 'migrations'),
+};
