@@ -1,5 +1,14 @@
 import { InjectModel } from '@nestjs/sequelize';
-import { Sequelize, Transaction, Model, ModelStatic } from 'sequelize';
+import {
+  Sequelize,
+  Transaction,
+  Model,
+  ModelStatic,
+  FindOptions,
+  CreateOptions,
+  UpdateOptions,
+  DestroyOptions,
+} from 'sequelize';
 
 export abstract class BaseRepository<T extends Model> {
   constructor(
@@ -17,24 +26,27 @@ export abstract class BaseRepository<T extends Model> {
   }
 
   /**
-   * Find all records.
+   * Find all records with optional conditions.
    */
-  async findAll(transaction?: Transaction): Promise<T[]> {
-    return this.model.findAll({ transaction });
+  async findAll(options?: FindOptions<T>): Promise<T[]> {
+    return this.model.findAll(options);
   }
 
   /**
-   * Find one record by ID.
+   * Find one record by ID with optional conditions.
    */
-  async findById(id: number, transaction?: Transaction): Promise<T | null> {
-    return this.model.findByPk(id, { transaction });
+  async findById(
+    id: number,
+    options?: Omit<FindOptions<T>, 'where'>,
+  ): Promise<T | null> {
+    return this.model.findByPk(id, options);
   }
 
   /**
    * Create a new record.
    */
-  async create(data: Partial<T>, transaction?: Transaction): Promise<T> {
-    return this.model.create(data as any, { transaction });
+  async create(data: Partial<T>, options?: CreateOptions<T>): Promise<T> {
+    return this.model.create(data as any, options);
   }
 
   /**
@@ -43,19 +55,25 @@ export abstract class BaseRepository<T extends Model> {
   async update(
     id: number,
     data: Partial<T>,
-    transaction?: Transaction,
+    options?: Omit<UpdateOptions<T>, 'where'>,
   ): Promise<[affectedCount: number]> {
     return this.model.update(data as any, {
       where: { id } as any,
-      transaction,
+      ...options,
     });
   }
 
   /**
    * Delete a record by ID.
    */
-  async delete(id: number, transaction?: Transaction): Promise<number> {
-    return this.model.destroy({ where: { id } as any, transaction });
+  async delete(
+    id: number,
+    options?: Omit<DestroyOptions<T>, 'where'>,
+  ): Promise<number> {
+    return this.model.destroy({
+      where: { id } as any,
+      ...options,
+    });
   }
 
   /**
